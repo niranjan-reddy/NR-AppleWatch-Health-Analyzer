@@ -81,9 +81,45 @@ def metric_label(record_type: str) -> str:
 
 def _record_hash(record: dict[str, object]) -> str:
     payload = "\x1f".join(str(record[key]) for key in (
-        "record_type", "value", "unit", "start_date", "end_date", "source_name"
+        "record_type", "value", "unit", "start_date", "end_date"
     ))
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def describe_metric(metric: dict) -> str:
+    """Create a concise, non-diagnostic explanation of a metric's daily trend."""
+    series = metric.get("series") or []
+    if not series:
+        return f"No {metric.get('label', 'health metric')} measurements were found for this period."
+
+    label = str(metric.get("label", "Health metric"))
+    unit = str(metric.get("unit") or metric.get("aggregation") or "records")
+    aggregation = str(metric.get("aggregation") or "value")
+    first, latest = series[0], series[-1]
+    latest_value = float(latest["value"])
+    days = len(series)
+    sample_count = int(metric.get("count", days))
+    sample_label = "sample" if sample_count == 1 else "samples"
+    day_label = "day" if days == 1 else "days"
+    latest_text = f"{latest_value:,.2f}".rstrip("0").rstrip(".")
+    summary = (
+        f"{label} has {sample_count:,} recorded {sample_label} across {days} {day_label}; "
+        f"the latest daily {aggregation} was {latest_text} {unit} on {latest['date']}."
+    )
+    if days > 1:
+        first_value = float(first["value"])
+        change = latest_value - first_value
+        if first_value:
+            percentage = abs(change / first_value * 100)
+            summary += (
+                f" This is {percentage:.1f}% {'higher' if change > 0 else 'lower' if change < 0 else 'unchanged'} "
+                f"than the first daily value in this period."
+            )
+        elif change:
+            summary += f" The daily value changed by {abs(change):,.2f} {unit} from its first value in this period."
+        else:
+            summary += " The first and latest daily values are the same."
+    return summary
 
 
 def _file_copy_and_hash(source: Path, destination: Path) -> str:
@@ -153,20 +189,43 @@ class HealthService:
                 with stream:
                     with self.store.connect() as db:
                         db.execute("BEGIN")
+                        db.execute(
+                            """CREATE TEMP TABLE pending_records (
+                               record_hash TEXT NOT NULL, record_type TEXT NOT NULL, value TEXT NOT NULL,
+                               numeric_value REAL, unit TEXT NOT NULL, start_date TEXT NOT NULL,
+                               end_date TEXT NOT NULL, source_name TEXT NOT NULL
+                            )"""
+                        )
 
                         def save_batch() -> None:
                             nonlocal inserted
                             if not batch:
                                 return
-                            before = db.total_changes
+                            db.execute("DELETE FROM pending_records")
                             db.executemany(
+                                """INSERT INTO pending_records
+                                   (record_hash,record_type,value,numeric_value,unit,start_date,end_date,source_name)
+                                   VALUES(?,?,?,?,?,?,?,?)""",
+                                [row[2:] for row in batch],
+                            )
+                            before = db.total_changes
+                            db.execute(
                                 """INSERT OR IGNORE INTO records
                                    (profile_id,import_id,record_hash,record_type,value,numeric_value,
                                     unit,start_date,end_date,source_name)
-                                   VALUES(?,?,?,?,?,?,?,?,?,?)""",
-                                batch,
+                                   SELECT ?,?,p.record_hash,p.record_type,p.value,p.numeric_value,
+                                          p.unit,p.start_date,p.end_date,p.source_name
+                                   FROM pending_records p
+                                   WHERE NOT EXISTS (
+                                     SELECT 1 FROM records r
+                                     WHERE r.profile_id=? AND r.record_type=p.record_type
+                                       AND r.value=p.value AND r.unit=p.unit
+                                       AND r.start_date=p.start_date AND r.end_date=p.end_date
+                                   )""",
+                                (profile_id, import_id, profile_id),
                             )
                             inserted += db.total_changes - before
+                            db.execute("DELETE FROM pending_records")
                             batch.clear()
 
                         for item in parse_health_xml(stream):
@@ -336,10 +395,20 @@ class HealthService:
         target = Path(destination).expanduser().resolve()
         target.parent.mkdir(parents=True, exist_ok=True)
         styles = getSampleStyleSheet()
+        total_samples = sum(int(metric["count"]) for metric in metrics)
+        summary_text = (
+            f"This report summarizes {len(metrics)} selected health metrics for {escape(profile['name'])} "
+            f"from {start} through {end}, using {total_samples:,} recorded samples. "
+            "Charts display daily totals, averages, or counts where available; changes are descriptive only "
+            "and are not a diagnosis or medical advice."
+        )
         story = [
-            Paragraph("Apple Health Report", styles["Title"]),
+            Paragraph("NR's Apple Health Analyzer Report", styles["Title"]),
             Paragraph(f"Profile: {escape(profile['name'])} &nbsp;&nbsp; Period: {start} to {end}", styles["Normal"]),
             Spacer(1, 0.18 * inch),
+            Paragraph("Report summary", styles["Heading2"]),
+            Paragraph(summary_text, styles["BodyText"]),
+            Spacer(1, 0.14 * inch),
         ]
         summary = [["Metric", "Records", "Latest value", "Unit"]]
         for metric in metrics:
@@ -359,6 +428,11 @@ class HealthService:
         story.extend([table, Spacer(1, 0.2 * inch)])
         palette = ["#18a999", "#ee964b", "#477998", "#9b5de5", "#e05d5d", "#618b4a"]
         for index, metric in enumerate(metrics):
+            story.extend([
+                Paragraph(escape(metric["label"]), styles["Heading2"]),
+                Paragraph(escape(describe_metric(metric)), styles["BodyText"]),
+                Spacer(1, 0.08 * inch),
+            ])
             figure = Figure(figsize=(7.1, 3.2), dpi=120, facecolor="white")
             axis = figure.subplots()
             axis.plot(

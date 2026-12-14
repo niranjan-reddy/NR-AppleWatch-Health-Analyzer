@@ -102,6 +102,8 @@ class Store:
                     ON records(profile_id, record_type, start_date);
                 CREATE INDEX IF NOT EXISTS records_profile_date
                     ON records(profile_id, start_date);
+                CREATE INDEX IF NOT EXISTS records_duplicate_lookup
+                    ON records(profile_id, record_type, value, unit, start_date, end_date);
                 CREATE TABLE IF NOT EXISTS routes (
                     id INTEGER PRIMARY KEY,
                     profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,

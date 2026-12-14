@@ -1,16 +1,16 @@
-#define AppName "Apple Health Analyzer GA 2.2.5"
+#define AppName "NR's Apple Health Analyzer GA 2.4.0"
 #define ProductPrefix "Apple Health Analyzer"
-#define AppVersion "2.2.5"
+#define AppVersion "2.4.0"
 #define AppPublisher "Apple Health Analyzer"
 #define AppExeName "AppleHealthAnalyzer.exe"
 #define VersionManagerExe "AppleHealthVersionManager.exe"
 
 [Setup]
-AppId={{0982DBBD-6C46-5DBF-95D0-77C1146296CB}
+AppId={{80E34F12-A151-4B5F-99C2-0D68E4A1A57A}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppPublisher={#AppPublisher}
-DefaultDirName={localappdata}\Programs\AppleHealthAnalyzer\GA-2.2.5
+DefaultDirName={localappdata}\Programs\AppleHealthAnalyzer\GA-2.4.0
 DefaultGroupName={#AppName}
 UsePreviousAppDir=no
 UsePreviousGroup=no
@@ -20,7 +20,7 @@ ArchitecturesAllowed=x64os
 ArchitecturesInstallIn64BitMode=x64os
 LicenseFile=..\EULA.txt
 OutputDir=..\dist\installer
-OutputBaseFilename=AppleHealthAnalyzer-GA-2.2.5-x64
+OutputBaseFilename=AppleHealthAnalyzer-GA-2.4.0-x64
 Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern
@@ -239,7 +239,7 @@ begin
     Result := MsgBox(
       'A newer Apple Health Analyzer version is already installed:' + Chr(13) + Chr(10) +
       NewerVersions + Chr(13) + Chr(10) + Chr(13) + Chr(10) +
-      'Continue and install GA 2.2.5 alongside it?',
+      'Continue and install GA 2.4.0 alongside it?',
       mbConfirmation, MB_YESNO) = IDYES;
 end;
 
@@ -289,7 +289,7 @@ begin
     Exit;
 
   if MsgBox(
-    'Remove the ' + IntToStr(SelectedCount) + ' selected installation(s) before installing GA 2.2.5?' +
+    'Remove the ' + IntToStr(SelectedCount) + ' selected installation(s) before installing GA 2.4.0?' +
     Chr(13) + Chr(10) + Chr(13) + Chr(10) + 'Unselected versions will remain installed.',
     mbConfirmation, MB_YESNO) <> IDYES then
   begin

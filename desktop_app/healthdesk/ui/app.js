@@ -114,6 +114,7 @@ function renderCharts(container, items) {
   container.innerHTML = items.map((item, index) => `
     <article class="chart-card">
       <div class="chart-title"><h3>${esc(item.label)}</h3><span>${esc(item.unit || item.aggregation)} · ${Number(item.count).toLocaleString()} records</span></div>
+      <p class="chart-summary">${esc(describeMetric(item))}</p>
       <canvas class="chart-canvas" data-chart="${index}" aria-label="${esc(item.label)} trend chart"></canvas>
     </article>`).join("");
   container.querySelectorAll("canvas").forEach((canvas) => {
@@ -122,6 +123,29 @@ function renderCharts(container, items) {
     canvas.chartColor = palette[Number(canvas.dataset.chart) % palette.length];
     drawChart(canvas, canvas.chartSeries, canvas.chartColor);
   });
+}
+
+function describeMetric(item) {
+  const series = item.series || [];
+  if (!series.length) return `No ${item.label || "health metric"} measurements were found for this period.`;
+  const first = Number(series[0].value);
+  const latest = Number(series[series.length - 1].value);
+  const unit = item.unit || item.aggregation || "records";
+  const dailyValue = item.aggregation === "average" ? "daily average" :
+    item.aggregation === "count" ? "daily count" : "daily total";
+  let summary = `${item.label} has ${Number(item.count).toLocaleString()} recorded sample${Number(item.count) === 1 ? "" : "s"} across ${series.length} day${series.length === 1 ? "" : "s"}; the latest ${dailyValue} was ${latest.toLocaleString(undefined, {maximumFractionDigits: 2})} ${unit} on ${series[series.length - 1].date}.`;
+  if (series.length > 1) {
+    const change = latest - first;
+    if (first !== 0) {
+      const percentage = Math.abs(change / first * 100);
+      summary += ` That is ${percentage.toFixed(1)}% ${change > 0 ? "higher" : change < 0 ? "lower" : "unchanged"} than the first daily value in this period.`;
+    } else if (change !== 0) {
+      summary += ` The daily value changed by ${Math.abs(change).toLocaleString(undefined, {maximumFractionDigits: 2})} ${unit} from its first value in this period.`;
+    } else {
+      summary += " The first and latest daily values are the same.";
+    }
+  }
+  return summary;
 }
 
 function renderRoutes(routes) {
@@ -436,17 +460,37 @@ $("#city-form").addEventListener("submit", async (event) => {
 });
 $("#upload-button").addEventListener("click", async () => {
   const button = $("#upload-button");
-  button.disabled = true; button.textContent = "Processing export…";
+  const progress = $("#import-progress");
+  const progressText = $("#import-progress-text");
+  const startedAt = Date.now();
+  const updateElapsed = () => {
+    const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+    const minutes = String(Math.floor(elapsed / 60)).padStart(2, "0");
+    const seconds = String(elapsed % 60).padStart(2, "0");
+    progressText.textContent = `Processing export… Elapsed ${minutes}:${seconds}. Large exports may take a few minutes; please keep the app open.`;
+  };
+  button.disabled = true;
+  button.textContent = "Processing export…";
+  progress.classList.remove("hidden");
+  progress.setAttribute("aria-busy", "true");
+  updateElapsed();
+  const timer = window.setInterval(updateElapsed, 1000);
   try {
     const result = await window.pywebview.api.select_and_import();
     if (result) {
       const text = result.status === "duplicate" ? "This export was already processed for this profile." :
-        `Import complete: ${Number(result.records).toLocaleString()} records and ${Number(result.routes).toLocaleString()} routes added.`;
+        `Import complete: ${Number(result.records).toLocaleString()} new records added; ${Number(result.duplicates).toLocaleString()} overlapping records skipped to prevent duplicates; ${Number(result.routes).toLocaleString()} new routes added.`;
       $("#import-result").innerHTML = `<div class="notice">${esc(text)}</div>`;
       await loadProfileData();
     }
   } catch (error) { message(error.message || "The export could not be processed.", true); }
-  finally { button.disabled = false; button.innerHTML = 'Choose Apple Health export <span>→</span>'; }
+  finally {
+    window.clearInterval(timer);
+    progress.classList.add("hidden");
+    progress.setAttribute("aria-busy", "false");
+    button.disabled = false;
+    button.innerHTML = 'Choose Apple Health export <span>→</span>';
+  }
 });
 $("#run-custom").addEventListener("click", () => runCustom("metric-checks", "#custom-results", "custom-start", "custom-end"));
 $("#custom-pdf").addEventListener("click", () => exportPdf("custom-start", "custom-end", "metric-checks", "#custom-export"));

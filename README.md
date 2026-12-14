@@ -1,4 +1,4 @@
-# 🍎 Apple Health Data Analyzer
+# 🍎 NR's Apple Health Data Analyzer
 
 A comprehensive Jupyter Notebook that parses, analyzes, and visualizes Apple HealthKit export data with **outlier detection**, **clinical threshold checks**, **trend analysis**, and a **health issues summary**.
 
@@ -100,6 +100,7 @@ jupyter nbconvert --to notebook --execute Junie-Analyzer-Enhanced_2026_data-cust
 NR_AppleHealth_Analysis/
 ├── Junie-Analyzer.ipynb                  # Main analysis notebook (37 sections, 77 cells)
 ├── Junie-Analyzer-original-working.ipynb # Original version (basic analysis, no outlier detection)
+├── desktop_app/                          # NR's Windows desktop app and offline installer source
 ├── README.md                             # This file
 ├── .gitignore                            # Git ignore rules
 ├── data/                                 # Health export ZIP files (not tracked)
@@ -116,7 +117,9 @@ Apple Health data contains **sensitive personal health information**. The `data/
 
 ## Windows Desktop Application
 
-The **GA 2.2.5** multi-profile desktop application and self-contained Windows offline installer are in [`desktop_app/`](desktop_app/README.md). The installer presents the supplied EULA, asks about shortcuts, detects installed releases, supports side-by-side installs, and bundles its multi-version uninstaller and the offline WebView2 runtime. Build instructions and installer behavior are in `desktop_app/README.md`.
+The **NR's Apple Health Analyzer GA 2.4.0** desktop application and self-contained Windows offline installer are in [`desktop_app/`](desktop_app/README.md). At launch, select a profile (the last-used profile is preselected). Settings lets you add and edit users, including first and last name, age, city, country, email address, and profile picture. Apple Health ZIP/XML exports are imported locally with an elapsed-time indicator and overlapping records are deduplicated. Health charts and exported PDFs include plain-language summaries. The installer includes the runtime and a multi-version uninstaller. The app-specific EULA is in `desktop_app/EULA.txt`; obtain legal review before distribution because no EULA can guarantee protection against all claims or override non-waivable law.
+
+Profile databases, pictures, imports, and reports are stored under `%LOCALAPPDATA%\AppleHealthAnalyzer`, outside the installation directory, and are retained when uninstalling. See `desktop_app/README.md` for build instructions, supported profile-picture formats, and installer details.
 
 ## License
 

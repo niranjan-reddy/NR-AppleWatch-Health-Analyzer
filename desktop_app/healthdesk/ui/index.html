@@ -70,7 +70,7 @@
           <input id="profile-country" maxlength="100">
           <label for="profile-email">Email address <span class="muted">(optional)</span></label>
           <input id="profile-email" type="email" maxlength="254" autocomplete="email">
-          <label>Profile picture <span class="muted">(optional)</span></label>
+          <label>Profile picture <span class="muted">(optional, PNG/JPEG/WebP up to 5 MB)</span></label>
           <div class="picture-control"><img id="profile-picture-preview" class="profile-photo hidden" alt="Profile picture preview"><button id="profile-picture-choose" class="button secondary" type="button">Choose picture</button></div>
           <button class="button primary wide" type="submit">Create my profile <span>→</span></button>
         </form>
@@ -101,6 +101,10 @@
             <p>Use <strong>Health app → profile picture → Export All Health Data</strong>. The export is read locally; it is not uploaded to a server.</p>
             <button id="upload-button" class="button primary">Choose Apple Health export <span>→</span></button>
             <div class="fine-print">Supported formats: Apple Health <code>.zip</code> and <code>export.xml</code>. Large exports may take a few minutes to process.</div>
+            <div id="import-progress" class="import-progress hidden" role="status" aria-live="polite" aria-busy="false">
+              <span class="loading-spinner" aria-hidden="true"></span>
+              <span id="import-progress-text">Preparing import…</span>
+            </div>
           </div>
           <div id="import-result"></div>
         </section>
@@ -141,7 +145,7 @@
                 <label for="settings-profile-city">City <span class="muted">(optional)</span></label><input id="settings-profile-city" maxlength="100">
                 <label for="settings-country">Country <span class="muted">(optional)</span></label><input id="settings-country" maxlength="100">
                 <label for="settings-email">Email address <span class="muted">(optional)</span></label><input id="settings-email" type="email" maxlength="254" autocomplete="email">
-                <label>Profile picture <span class="muted">(optional)</span></label>
+                <label>Profile picture <span class="muted">(optional, PNG/JPEG/WebP up to 5 MB)</span></label>
                 <div class="picture-control"><img id="settings-picture-preview" class="profile-photo hidden" alt="Profile picture preview"><button id="settings-picture-choose" class="button secondary" type="button">Choose picture</button></div>
                 <div class="profile-editor-actions"><button id="settings-profile-submit" class="button primary" type="submit">Add profile</button><button id="settings-profile-cancel" class="button secondary hidden" type="button">Cancel edit</button></div>
               </form>

@@ -1,37 +1,88 @@
-NR Apple Watch Health Analyzer END USER LICENSE AGREEMENT
+NR'S APPLE HEALTH ANALYZER
+END USER LICENSE AGREEMENT AND HEALTH DATA NOTICE
 
-This End User License Agreement ("Agreement") is a legal agreement between you, or the organization you represent ("User"), and NR ("Developer") governing use of NR Apple Watch Health Analyzer ("Software"). By installing or using the Software, you acknowledge that you have read and agree to this Agreement.
+Effective date: December 14, 2026
 
-1. LICENSE AND PERMITTED USE
-The NR Apple Watch Health Analyzer Proprietary Non-Commercial License, Version 1.0, available in the original repository at https://github.com/niranjan-reddy/NR-AppleWatch-Health-Analyzer, governs permission to use the Software. It permits unmodified private personal non-commercial use and non-commercial activities of charities and not-for-profit organizations. Commercial use, modification, redistribution, and rebranding require Developer's prior written permission. Preserve the copyright, license, and attribution notices and credit NR (GitHub: niranjan-reddy) and the original repository when identifying or attributing the Software. Third-party components remain subject to their own licenses. This Agreement grants no additional use rights.
+PLEASE READ THIS AGREEMENT BEFORE INSTALLING OR USING THE SOFTWARE. It is an agreement between the individual accepting it ("you") and NR, the developer and rights holder identified with this software ("Developer"). If you install, copy, or use the software, you agree to these terms. If you do not agree, do not install or use it.
 
-2. USER RESPONSIBILITY
-You are solely responsible for the documents, certificates, private keys, passwords, signing data, and information processed by the Software. You are responsible for maintaining backups, protecting credentials, validating PDF contents and signatures, complying with applicable law, and determining whether a digital signature is suitable for a transaction.
+IMPORTANT: THIS SOFTWARE IS NOT A MEDICAL DEVICE OR MEDICAL SERVICE. IT DOES NOT PROVIDE MEDICAL ADVICE, DIAGNOSIS, TREATMENT, OR EMERGENCY MONITORING. DO NOT USE IT TO MAKE OR DELAY MEDICAL DECISIONS.
 
-3. CERTIFICATE AND SIGNATURE DISCLAIMER
-Digital signatures and certificates may depend on third-party certificate authorities, trust stores, PKI services, revoked-certificate status, timestamp services, and recipient software. Developer does not guarantee the legal enforceability, authenticity, acceptance, or verification status of any signed document.
+1. DEFINITIONS
 
-4. AS IS; NO WARRANTIES
-THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE," WITHOUT WARRANTIES OF ANY KIND, WHETHER EXPRESS, IMPLIED, STATUTORY, OR OTHERWISE, INCLUDING IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, NON-INFRINGEMENT, QUIET ENJOYMENT, AND ACCURACY. DEVELOPER DOES NOT WARRANT THAT THE SOFTWARE WILL BE ERROR-FREE, SECURE, UNINTERRUPTED, OR THAT OUTPUTS WILL MEET YOUR REQUIREMENTS.
+"Software" means NR's Apple Health Analyzer, its installer, application, documentation, updates supplied by Developer, and included components to the extent Developer can license them.
 
-5. LIMITATION OF LIABILITY
-TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, DEVELOPER AND ITS OWNERS, CONTRIBUTORS, SUPPLIERS, AND AFFILIATES WILL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY, OR PUNITIVE DAMAGES; LOST PROFITS, REVENUE, DATA, CONFIDENTIAL INFORMATION, OR GOODWILL; BUSINESS INTERRUPTION; SIGNATURE, CERTIFICATE, DOCUMENT, OR PROCESS FAILURE; OR ANY OTHER LOSS ARISING FROM OR RELATING TO THE SOFTWARE OR ITS USE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+"Health Data" means Apple Health exports and any health measurements, records, workout routes, or health-related information processed or derived by the Software.
 
-TO THE MAXIMUM EXTENT PERMITTED BY LAW, DEVELOPER'S TOTAL AGGREGATE LIABILITY FOR ANY CLAIM RELATING TO THE SOFTWARE WILL NOT EXCEED THE AMOUNT YOU ACTUALLY PAID FOR THE SOFTWARE, OR USD $1 IF NO PAYMENT WAS MADE.
+"User Content" means Health Data and any profile information, profile images, report content, or other information you or a person using a profile provides to or creates with the Software.
 
-6. INDEMNITY
-TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, YOU AGREE TO INDEMNIFY, DEFEND, AND HOLD HARMLESS DEVELOPER AND ITS OWNERS, CONTRIBUTORS, SUPPLIERS, AND AFFILIATES FROM THIRD-PARTY CLAIMS, DAMAGES, LIABILITIES, LOSSES, PENALTIES, AND REASONABLE EXPENSES, INCLUDING REASONABLE LEGAL FEES, ARISING FROM YOUR USE OR MISUSE OF THE SOFTWARE, YOUR CONTENT, YOUR VIOLATION OF LAW OR THIRD-PARTY RIGHTS, OR YOUR FAILURE TO PROTECT OR AUTHORIZE USE OF DOCUMENTS, PASSWORDS, PRIVATE KEYS, OR CERTIFICATES.
+2. LIMITED LICENSE AND RESTRICTIONS
 
-7. SECURITY AND DATA
-The Software is intended to operate locally on your computer and may store signing-field history and generated outputs locally. You are responsible for securing that data, selecting appropriate certificate and PDF credentials, and removing sensitive local data when required.
+Subject to this Agreement and applicable third-party license terms, Developer grants you a limited, revocable, non-exclusive, non-transferable license to install and use the Software for your own personal, non-commercial purposes. You may not sell, rent, sublicense, redistribute, publicly provide, modify, reverse engineer, or use the Software to provide a commercial service without Developer's prior written permission, except to the extent a restriction is prohibited by applicable law. You may not remove proprietary notices or use Developer's name or marks to imply endorsement.
 
-8. TERMINATION
-The license terminates automatically if you violate this Agreement. You may terminate it by uninstalling the Software and deleting retained local data. Sections intended to survive termination will survive.
+The Software may include third-party libraries and runtimes. Those components are licensed by their respective owners under their own terms, which control where applicable. This Agreement does not transfer ownership of the Software or third-party components. All rights not expressly granted are reserved.
 
-9. COMPLIANCE AND EXPORT
-You agree to comply with all applicable laws and restrictions, including laws governing encryption, privacy, export, public records, regulated documents, and electronic signatures.
+3. HEALTH AND SAFETY DISCLAIMER
 
-10. ENTIRE AGREEMENT AND SEVERABILITY
-This Agreement supplements the NR Apple Watch Health Analyzer Proprietary Non-Commercial License, Version 1.0; if the agreements conflict concerning permission to use, modify, or distribute the Software, that license controls. If any provision is unenforceable, it will be limited or removed only to the minimum extent necessary, and the remaining provisions remain in effect. This Agreement may be updated by a revised installer when you install a later version.
+The Software is an informational tool for organizing and visualizing data. It is not a medical device, clinical decision-support system, healthcare provider, or substitute for professional medical judgment. Charts, summaries, trends, thresholds, labels, and other outputs may be incomplete, inaccurate, delayed, misleading, or unsuitable for your circumstances. They may not reflect the full context of your health or the meaning of Apple Health data.
 
-IF YOU DO NOT AGREE, DO NOT INSTALL OR USE THE SOFTWARE.
+You are solely responsible for verifying imported data and outputs and for decisions made using them. Consult a qualified healthcare professional about health questions, symptoms, measurements, or treatment. Do not start, stop, or change medication or treatment based on the Software. Do not use the Software for emergencies, continuous monitoring, diagnosis, treatment, or decisions where an error or delay could cause injury or death. For an emergency, contact local emergency services or a healthcare professional.
+
+No medical, clinical, safety, accuracy, availability, regulatory-compliance, or fitness-for-a-particular-purpose representation is made, except to the extent such a disclaimer is prohibited by law.
+
+4. SENSITIVE DATA, LOCAL STORAGE, AND OPTIONAL NETWORK FEATURE
+
+Health Data and profile information (which may include names, age, city, country, email address, and profile images) are sensitive. The Software is designed to process health exports locally on your device. It stores profile data, imported source files, processed records, workout routes, generated reports, and application logs in the local application-data directory, normally:
+
+%LOCALAPPDATA%\AppleHealthAnalyzer
+
+This location is outside the installation directory. Uninstalling the Software does not delete this application data. You are responsible for retaining, backing up, exporting, or deleting it as you choose. Deleting it may permanently erase profiles, original imported exports, records, reports, and logs.
+
+The Software does not intentionally upload Health Data, profile images, or reports to Developer. However, the optional weather feature sends the city you enter to Open-Meteo's geocoding and weather services to obtain local weather. Those services and network providers may receive your IP address and connection metadata and process requests under their own terms and privacy practices. Do not enter a location if you do not want that lookup. Weather can be disabled in practice by leaving the city blank or not using the feature. The Software's network behavior may change in a future version; review release documentation before upgrading.
+
+Local storage is not automatically encrypted by the Software. Other people or software with access to your Windows account, device, backups, or files may be able to access stored data. Developer cannot guarantee confidentiality, security, availability, or recovery of local data. Use a protected Windows account, device encryption and backups where appropriate; do not use a shared or compromised device for sensitive data. Remove stored files yourself when they are no longer needed, taking care that backups may retain copies.
+
+5. YOUR RESPONSIBILITIES
+
+You are responsible for: (a) having the authority and consent required to import, view, store, or share User Content, including data belonging to family members or other profile users; (b) providing truthful profile information and securing access to your device and profiles; (c) checking that selected files are authentic and that imports, summaries, reports, and exports are correct and complete for your intended use; (d) making independent backups of important data; (e) deciding whether the Software is appropriate for your use; and (f) complying with laws, regulations, privacy obligations, and third-party rights that apply to you and your use.
+
+Do not use the Software to unlawfully access, disclose, monitor, or process another person's information. If a profile belongs to a child or a person who cannot legally consent, you must have the authority and permissions required by applicable law.
+
+6. NO WARRANTY
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE SOFTWARE AND ALL OUTPUTS ARE PROVIDED "AS IS" AND "AS AVAILABLE," WITH ALL FAULTS AND WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, EXPRESS, IMPLIED, OR STATUTORY, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, ACCURACY, TITLE, NON-INFRINGEMENT, QUIET ENJOYMENT, SECURITY, AVAILABILITY, AND THAT THE SOFTWARE WILL BE ERROR-FREE OR THAT DATA WILL NOT BE LOST.
+
+DEVELOPER DOES NOT WARRANT THAT IMPORTS, CALCULATIONS, CHARTS, THRESHOLDS, ROUTE MAPS, OR REPORTS ARE ACCURATE, COMPLETE, CURRENT, OR MEDICALLY MEANINGFUL; THAT THE SOFTWARE WILL WORK WITH EVERY APPLE HEALTH EXPORT OR WINDOWS SYSTEM; OR THAT LOCAL DATA WILL BE PRESERVED DURING AN UPDATE, DEVICE FAILURE, SECURITY INCIDENT, OR OTHER EVENT.
+
+Nothing in this Agreement excludes a warranty or right that applicable law does not allow to be excluded.
+
+7. LIMITATION OF LIABILITY
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, DEVELOPER AND ITS OWNERS, CONTRIBUTORS, LICENSORS, AND SUPPLIERS WILL NOT BE LIABLE FOR INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY, OR PUNITIVE DAMAGES; PERSONAL INJURY OR WRONGFUL DEATH ARISING FROM USE OF OR RELIANCE ON THE SOFTWARE; LOSS OF OR UNAUTHORIZED ACCESS TO HEALTH DATA, PROFILE INFORMATION, FILES, REPORTS, PROFITS, REVENUE, GOODWILL, OR BUSINESS; INTERRUPTION; OR COSTS OF SUBSTITUTE SERVICES, EVEN IF ADVISED THAT SUCH LOSS OR DAMAGE IS POSSIBLE.
+
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, DEVELOPER'S TOTAL AGGREGATE LIABILITY FOR ALL CLAIMS ARISING OUT OF OR RELATING TO THE SOFTWARE OR THIS AGREEMENT WILL NOT EXCEED THE GREATER OF (A) THE AMOUNT YOU PAID DEVELOPER FOR THE SOFTWARE IN THE 12 MONTHS BEFORE THE EVENT GIVING RISE TO THE CLAIM OR (B) USD $1.
+
+These limitations apply regardless of the legal theory and even if a remedy fails of its essential purpose. They do not limit liability to the extent it cannot lawfully be limited, including any non-waivable consumer rights or liability that applicable law prohibits limiting.
+
+8. INDEMNIFICATION
+
+To the extent permitted by applicable law, you agree to defend and indemnify Developer against third-party claims and reasonable costs arising from your unlawful use of the Software, your User Content, your violation of this Agreement or another person's rights, or your failure to obtain required authority or consent. You will not be responsible under this section for a claim to the extent caused by Developer's own unlawful conduct, negligence, or willful misconduct where applicable law does not permit that responsibility to be shifted.
+
+9. PRIVACY AND LEGAL COMPLIANCE
+
+The Software is a local-use tool, not a hosted health-data service. Developer does not claim that the Software or its use complies with HIPAA, GDPR, or any other healthcare, privacy, security, or data-protection law. No particular regulatory status, certification, or suitability for regulated clinical, employment, insurance, or institutional use is represented. You are responsible for determining and meeting the legal requirements that apply to your circumstances. This Agreement does not replace a privacy notice or data-processing agreement required by law.
+
+10. TERM AND TERMINATION
+
+This Agreement remains in effect while you use the Software. Your license terminates automatically if you materially breach it. You may terminate it at any time by stopping use and uninstalling the Software. Uninstallation does not remove locally stored User Content; delete that data separately if desired. Sections that by their nature should survive termination will survive.
+
+11. UPDATES, THIRD-PARTY SERVICES, AND CHANGES
+
+Developer may issue updates, change features, or discontinue the Software or optional services. Updates may change functionality or data handling. Third-party components and services are provided under their respective terms, and Developer is not responsible for their operation or policies. A later version may include a revised Agreement; the revised terms apply only as permitted by applicable law.
+
+12. GENERAL TERMS
+
+If a provision is unenforceable, it will be modified only as much as necessary to make it enforceable, or severed if it cannot be modified; the remaining provisions remain effective. Failure to enforce a provision is not a waiver. This Agreement is the entire agreement between you and Developer concerning use of the Software and supersedes prior end-user license terms for it, but does not override third-party license terms or rights that cannot be waived.
+
+No governing law or venue is specified here. Applicable law, including mandatory consumer protections, determines the rights and obligations that cannot be changed by this Agreement. Nothing in this Agreement is intended to waive a right that cannot legally be waived.
+
+If you do not agree to this Agreement, do not install or use the Software.
