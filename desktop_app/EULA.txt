@@ -1,0 +1,37 @@
+NR Apple Watch Health Analyzer END USER LICENSE AGREEMENT
+
+This End User License Agreement ("Agreement") is a legal agreement between you, or the organization you represent ("User"), and NR ("Developer") governing use of NR Apple Watch Health Analyzer ("Software"). By installing or using the Software, you acknowledge that you have read and agree to this Agreement.
+
+1. LICENSE AND PERMITTED USE
+The NR Apple Watch Health Analyzer Proprietary Non-Commercial License, Version 1.0, available in the original repository at https://github.com/niranjan-reddy/NR-PDF-Workshop, governs permission to use the Software. It permits unmodified private personal non-commercial use and non-commercial activities of charities and not-for-profit organizations. Commercial use, modification, redistribution, and rebranding require Developer's prior written permission. Preserve the copyright, license, and attribution notices and credit NR (GitHub: niranjan-reddy) and the original repository when identifying or attributing the Software. Third-party components remain subject to their own licenses. This Agreement grants no additional use rights.
+
+2. USER RESPONSIBILITY
+You are solely responsible for the documents, certificates, private keys, passwords, signing data, and information processed by the Software. You are responsible for maintaining backups, protecting credentials, validating PDF contents and signatures, complying with applicable law, and determining whether a digital signature is suitable for a transaction.
+
+3. CERTIFICATE AND SIGNATURE DISCLAIMER
+Digital signatures and certificates may depend on third-party certificate authorities, trust stores, PKI services, revoked-certificate status, timestamp services, and recipient software. Developer does not guarantee the legal enforceability, authenticity, acceptance, or verification status of any signed document.
+
+4. AS IS; NO WARRANTIES
+THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE," WITHOUT WARRANTIES OF ANY KIND, WHETHER EXPRESS, IMPLIED, STATUTORY, OR OTHERWISE, INCLUDING IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, NON-INFRINGEMENT, QUIET ENJOYMENT, AND ACCURACY. DEVELOPER DOES NOT WARRANT THAT THE SOFTWARE WILL BE ERROR-FREE, SECURE, UNINTERRUPTED, OR THAT OUTPUTS WILL MEET YOUR REQUIREMENTS.
+
+5. LIMITATION OF LIABILITY
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, DEVELOPER AND ITS OWNERS, CONTRIBUTORS, SUPPLIERS, AND AFFILIATES WILL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY, OR PUNITIVE DAMAGES; LOST PROFITS, REVENUE, DATA, CONFIDENTIAL INFORMATION, OR GOODWILL; BUSINESS INTERRUPTION; SIGNATURE, CERTIFICATE, DOCUMENT, OR PROCESS FAILURE; OR ANY OTHER LOSS ARISING FROM OR RELATING TO THE SOFTWARE OR ITS USE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, DEVELOPER'S TOTAL AGGREGATE LIABILITY FOR ANY CLAIM RELATING TO THE SOFTWARE WILL NOT EXCEED THE AMOUNT YOU ACTUALLY PAID FOR THE SOFTWARE, OR USD $1 IF NO PAYMENT WAS MADE.
+
+6. INDEMNITY
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, YOU AGREE TO INDEMNIFY, DEFEND, AND HOLD HARMLESS DEVELOPER AND ITS OWNERS, CONTRIBUTORS, SUPPLIERS, AND AFFILIATES FROM THIRD-PARTY CLAIMS, DAMAGES, LIABILITIES, LOSSES, PENALTIES, AND REASONABLE EXPENSES, INCLUDING REASONABLE LEGAL FEES, ARISING FROM YOUR USE OR MISUSE OF THE SOFTWARE, YOUR CONTENT, YOUR VIOLATION OF LAW OR THIRD-PARTY RIGHTS, OR YOUR FAILURE TO PROTECT OR AUTHORIZE USE OF DOCUMENTS, PASSWORDS, PRIVATE KEYS, OR CERTIFICATES.
+
+7. SECURITY AND DATA
+The Software is intended to operate locally on your computer and may store signing-field history and generated outputs locally. You are responsible for securing that data, selecting appropriate certificate and PDF credentials, and removing sensitive local data when required.
+
+8. TERMINATION
+The license terminates automatically if you violate this Agreement. You may terminate it by uninstalling the Software and deleting retained local data. Sections intended to survive termination will survive.
+
+9. COMPLIANCE AND EXPORT
+You agree to comply with all applicable laws and restrictions, including laws governing encryption, privacy, export, public records, regulated documents, and electronic signatures.
+
+10. ENTIRE AGREEMENT AND SEVERABILITY
+This Agreement supplements the NR Apple Watch Health Analyzer Proprietary Non-Commercial License, Version 1.0; if the agreements conflict concerning permission to use, modify, or distribute the Software, that license controls. If any provision is unenforceable, it will be limited or removed only to the minimum extent necessary, and the remaining provisions remain in effect. This Agreement may be updated by a revised installer when you install a later version.
+
+IF YOU DO NOT AGREE, DO NOT INSTALL OR USE THE SOFTWARE.

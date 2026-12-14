@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: blob:">
+  <title>Apple Health Analyzer</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" data-tab="home"><span class="brand-mark">+</span><span>HEALTH<span class="brand-light">DESK</span></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <nav id="navigation">
+        <button class="nav-item active" data-tab="home"><span>⌂</span> Home</button>
+        <button class="nav-item" data-tab="history"><span>◷</span> Health History</button>
+        <button class="nav-item" data-tab="analyze"><span>＋</span> Analyze New Data</button>
+        <button class="nav-item" data-tab="custom"><span>▤</span> Custom View</button>
+        <button class="nav-item" data-tab="reports"><span>⇩</span> Export PDF Reports</button>
+      </nav>
+      <div class="side-spacer"></div>
+      <button class="nav-item settings-link" data-tab="settings"><span>⚙</span> Settings &amp; Audit</button>
+      <div class="privacy-note"><span class="privacy-dot"></span> Your health data stays on this device.</div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">PERSONAL HEALTH INSIGHTS</div><h1 id="page-title">Home</h1></div>
+        <div class="profile-control"><span class="profile-avatar" id="avatar">—</span><select id="profile-switch" aria-label="Active profile"></select></div>
+      </header>
+      <div id="notice" class="notice hidden" role="status"></div>
+      <section id="welcome" class="welcome hidden">
+        <div class="welcome-copy">
+          <div class="eyebrow">PRIVATE BY DESIGN · STORED LOCALLY</div>
+          <h2 id="welcome-title">Your health, understood.</h2>
+          <p id="welcome-copy">Create a profile to begin exploring your Apple Health data. Each profile has its own private data history on this computer.</p>
+        </div>
+        <form id="profile-form" class="profile-form">
+          <label for="profile-name">Your name</label>
+          <input id="profile-name" maxlength="80" required placeholder="e.g. Alex">
+          <label for="profile-city">City <span class="muted">(optional, for local weather)</span></label>
+          <input id="profile-city" maxlength="100" placeholder="e.g. Seattle">
+          <button class="button primary wide" type="submit">Create my profile <span>→</span></button>
+        </form>
+      </section>
+      <div id="workspace">
+        <section class="page active" id="page-home">
+          <div class="hero-card">
+            <div class="hero-copy"><div class="eyebrow light">YOUR PRIVATE HEALTH JOURNAL</div><h2 id="hello">Welcome back</h2><p>Small patterns reveal a bigger picture. Your health data is processed and kept on this device.</p></div>
+            <div class="weather-card"><div class="eyebrow light">LOCAL WEATHER · TODAY</div><div class="weather-temp" id="weather-temp">—</div><div id="weather-description">Checking your local conditions…</div><div class="weather-foot" id="weather-foot"></div></div>
+          </div>
+          <div class="section-heading"><div><div class="eyebrow">AT A GLANCE</div><h2>Your health history</h2></div><button class="text-button" data-tab="history">View full history →</button></div>
+          <div class="stat-grid" id="home-stats"></div>
+          <div class="section-heading compact"><div><div class="eyebrow">LAST 90 DAYS</div><h2>Recent trends</h2></div></div>
+          <div class="chart-grid" id="home-charts"></div>
+          <div class="section-heading compact"><div><div class="eyebrow">MOVEMENT</div><h2>Recent workout routes</h2></div></div>
+          <div id="home-routes" class="route-grid"></div>
+        </section>
+        <section class="page" id="page-history">
+          <div class="page-intro"><div><div class="eyebrow">YOUR UPLOADS, IN ONE PLACE</div><h2>Health History</h2><p>Explore past Apple Health imports, the dates they cover, and how your metrics are changing.</p></div><button class="button primary" data-tab="analyze">＋ Analyze new data</button></div>
+          <div class="panel"><div class="panel-heading"><div><h3>Import history</h3><span class="muted">Files and processing dates for this profile</span></div></div><div id="history-table" class="table-wrap"></div></div>
+          <div class="section-heading compact"><div><div class="eyebrow">RECENT ACTIVITY</div><h2>Health trends</h2></div></div>
+          <div id="history-charts" class="chart-grid"></div>
+        </section>
+        <section class="page" id="page-analyze">
+          <div class="page-intro"><div><div class="eyebrow">APPLE HEALTH EXPORT</div><h2>Analyze new health data</h2><p>Choose an Apple Health export ZIP or XML file. Imports are attached only to the selected profile.</p></div></div>
+          <div class="upload-panel">
+            <div class="upload-icon">↑</div><h3>Bring your health history into focus</h3>
+            <p>Use <strong>Health app → profile picture → Export All Health Data</strong>. The export is read locally; it is not uploaded to a server.</p>
+            <button id="upload-button" class="button primary">Choose Apple Health export <span>→</span></button>
+            <div class="fine-print">Supported formats: Apple Health <code>.zip</code> and <code>export.xml</code>. Large exports may take a few minutes to process.</div>
+          </div>
+          <div id="import-result"></div>
+        </section>
+        <section class="page" id="page-custom">
+          <div class="page-intro"><div><div class="eyebrow">CHOOSE WHAT MATTERS TO YOU</div><h2>Custom view of health</h2><p>Pick a date range and any available health metrics to create a focused view.</p></div></div>
+          <div class="panel filter-panel">
+            <div class="date-row"><label>From<input type="date" id="custom-start"></label><label>To<input type="date" id="custom-end"></label></div>
+            <div class="field-heading"><h3>Available health parameters</h3><button class="text-button" id="select-all">Select all</button></div>
+            <div id="metric-checks" class="metric-checks"></div>
+            <div class="form-actions"><span class="muted" id="metric-count">0 metrics selected</span><button class="button primary" id="run-custom">Show my health data →</button></div>
+          </div>
+          <div id="custom-results" class="chart-grid"></div>
+          <div id="custom-export" class="export-inline hidden"><span>Want to keep this view?</span><button class="button secondary" id="custom-pdf">Export this view as PDF</button></div>
+        </section>
+        <section class="page" id="page-reports">
+          <div class="page-intro"><div><div class="eyebrow">PORTABLE, PRINT-READY REPORTS</div><h2>Export PDF reports</h2><p>Generate a PDF with a metric summary and colored trend charts for your selected period.</p></div></div>
+          <div class="panel filter-panel">
+            <div class="date-row"><label>From<input type="date" id="report-start"></label><label>To<input type="date" id="report-end"></label></div>
+            <div class="field-heading"><h3>Metrics to include</h3><button class="text-button" id="report-select-all">Select all</button></div>
+            <div id="report-checks" class="metric-checks"></div>
+            <div class="form-actions"><span class="muted">PDF is created on your device.</span><button class="button primary" id="create-pdf">Create PDF report →</button></div>
+          </div>
+          <div id="report-message"></div>
+        </section>
+        <section class="page" id="page-settings">
+          <div class="page-intro"><div><div class="eyebrow">LOCAL APP PREFERENCES</div><h2>Settings &amp; audit trail</h2><p>Manage this profile and review local application activity. Audit entries never include health measurements.</p></div></div>
+          <div class="settings-grid">
+            <div class="panel">
+              <div class="panel-heading"><div><h3>Profiles on this device</h3><span class="muted">Each profile's health records remain separate</span></div></div>
+              <div id="profile-list" class="profile-list"></div>
+              <form id="settings-profile-form" class="inline-form"><input id="new-profile-name" maxlength="80" required placeholder="Add another family member"><button class="button secondary" type="submit">＋ Add profile</button></form>
+            </div>
+            <div class="panel">
+              <div class="panel-heading"><div><h3>Weather location</h3><span class="muted">Used only for the optional weather card</span></div></div>
+              <form id="city-form" class="inline-form"><input id="settings-city" maxlength="100" placeholder="City"><button class="button secondary" type="submit">Save city</button></form>
+              <div class="storage-note"><strong>Offline storage</strong><p>Profiles, source export files, health records, reports, and logs live in your Windows local application data folder. Weather requires an internet connection; all health analysis works offline.</p></div>
+            </div>
+          </div>
+          <div class="panel audit-panel"><div class="panel-heading"><div><h3>Audit trail</h3><span class="muted">Recent profile and application activity</span></div><span class="badge">LOCAL · 500 MOST RECENT</span></div><div id="audit-table" class="table-wrap"></div></div>
+        </section>
+      </div>
+      <footer>APPLE HEALTH ANALYZER <span>·</span> PRIVATE BY DESIGN <span>·</span> STORED ON THIS DEVICE</footer>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
