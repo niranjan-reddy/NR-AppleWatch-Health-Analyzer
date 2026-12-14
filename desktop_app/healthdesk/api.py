@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import logging
 import os
@@ -41,17 +42,88 @@ class DesktopApi:
             "version": "1.0.0",
         }
 
-    def create_profile(self, name: str, city: str = "") -> dict:
-        profile = self.store.create_profile(name, city)
+    @staticmethod
+    def _profile_details(details: dict | None, fallback_name: str = "") -> dict:
+        details = details or {}
+        return {
+            "first_name": details.get("first_name") or fallback_name,
+            "last_name": details.get("last_name", ""),
+            "age": details.get("age"),
+            "city": details.get("city", ""),
+            "country": details.get("country", ""),
+            "email": details.get("email", ""),
+        }
+
+    @staticmethod
+    def _picture_data(path: Path) -> str:
+        image_types = {
+            ".png": ("image/png", lambda header: header.startswith(b"\x89PNG\r\n\x1a\n")),
+            ".jpg": ("image/jpeg", lambda header: header.startswith(b"\xff\xd8\xff")),
+            ".jpeg": ("image/jpeg", lambda header: header.startswith(b"\xff\xd8\xff")),
+            ".webp": ("image/webp", lambda header: header[:4] == b"RIFF" and header[8:12] == b"WEBP"),
+        }
+        image_type = image_types.get(path.suffix.lower())
+        if not image_type or not path.is_file():
+            raise ValueError("Choose a PNG, JPEG, or WebP profile picture.")
+        if path.stat().st_size > 5 * 1024 * 1024:
+            raise ValueError("Profile pictures must be 5 MB or smaller.")
+        data = path.read_bytes()
+        if not image_type[1](data[:12]):
+            raise ValueError("The selected file is not a valid PNG, JPEG, or WebP image.")
+        encoded = base64.b64encode(data).decode("ascii")
+        return f"data:{image_type[0]};base64,{encoded}"
+
+    @staticmethod
+    def _public_profile(profile: dict) -> dict:
+        return {key: value for key, value in profile.items() if key != "picture_path"}
+
+    def create_profile(self, name: str, city: str = "", details: dict | None = None) -> dict:
+        fields = self._profile_details(details, name)
+        fields["city"] = city or fields["city"]
+        profile_city = fields.pop("city")
+        profile = self.store.create_profile(name, profile_city, **fields)
+        picture_path = (details or {}).get("picture_path")
+        if picture_path:
+            profile = self.store.update_profile(
+                profile["id"], **fields, picture_source=picture_path
+            )
         self.store.set_active_profile(profile["id"])
         log.info("Created a local health profile")
-        return profile
+        return self._public_profile(profile)
 
     def select_profile(self, profile_id: str) -> dict:
         self.store.set_active_profile(profile_id)
         profile = self.store.get_profile(profile_id)
         log.info("Selected a local health profile")
-        return profile
+        return self._public_profile(profile)
+
+    def update_profile(self, profile_id: str, details: dict) -> dict:
+        fields = self._profile_details(details)
+        profile = self.store.update_profile(
+            profile_id,
+            **fields,
+            picture_source=details.get("picture_path") or None,
+        )
+        log.info("Updated profile details")
+        return self._public_profile(profile)
+
+    def select_profile_picture(self) -> dict | None:
+        selected = self.window.create_file_dialog(
+            webview.FileDialog.OPEN,
+            allow_multiple=False,
+            file_types=("Profile pictures (*.png;*.jpg;*.jpeg;*.webp)",),
+        )
+        if not selected:
+            return None
+        path = Path(selected[0] if isinstance(selected, (tuple, list)) else selected).expanduser().resolve()
+        return {"path": str(path), "data_url": self._picture_data(path)}
+
+    def get_profile_picture(self, profile_id: str) -> str | None:
+        profile = self.store.get_profile(profile_id)
+        if not profile:
+            raise ValueError("Profile not found.")
+        path = profile["picture_path"]
+        return self._picture_data(Path(path)) if path else None
 
     def update_city(self, city: str) -> dict:
         profile_id = self._profile_id()
@@ -73,7 +145,7 @@ class DesktopApi:
         selected = self.window.create_file_dialog(
             webview.FileDialog.OPEN,
             allow_multiple=False,
-            file_types=("*.zip", "*.xml"),
+            file_types=("Apple Health exports (*.zip;*.xml)", "All files (*.*)"),
         )
         if not selected:
             return None
@@ -97,7 +169,7 @@ class DesktopApi:
             webview.FileDialog.SAVE,
             directory=str(report_directory),
             save_filename=f"Health_Report_{date.today().isoformat()}.pdf",
-            file_types=("*.pdf",),
+            file_types=("PDF files (*.pdf)",),
         )
         if not selected:
             return None

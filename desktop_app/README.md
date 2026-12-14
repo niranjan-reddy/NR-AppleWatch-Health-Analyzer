@@ -1,6 +1,6 @@
-# Apple Health Analyzer GA 2.2.5
+# NR's Apple Health Analyzer GA 2.2.5
 
-The Windows app is a local `pywebview` desktop application. It processes Apple Health ZIP/XML exports on-device, stores profiles and records separately in SQLite, preserves each uploaded source file in that profile's import history, and writes PDF reports and rotating logs under `%LOCALAPPDATA%\AppleHealthAnalyzer`. Weather is an optional Open-Meteo lookup; importing, charts, workout route maps, history, and PDF reports work without a network connection.
+The Windows app is a local `pywebview` desktop application. At launch, choose a profile from the list; the last-used profile is preselected. Additional family profiles can be created in Settings. It processes Apple Health ZIP/XML exports on-device, stores profiles and records separately in SQLite, preserves each uploaded source file in that profile's import history, and writes PDF reports and rotating logs under `%LOCALAPPDATA%\AppleHealthAnalyzer`, outside the installation directory. Weather is an optional Open-Meteo lookup; importing, charts, workout route maps, history, and PDF reports work without a network connection.
 
 ## Run from source
 

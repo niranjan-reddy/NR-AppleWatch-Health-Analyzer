@@ -7,6 +7,8 @@ let activeProfile = null;
 let dashboard = null;
 let metrics = [];
 let currentTab = "home";
+let newPicturePath = "";
+let settingsPicturePath = "";
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -205,6 +207,43 @@ function fillSettings() {
   $("#settings-city").value = activeProfile?.city || "";
 }
 
+function profileDetails(prefix, picturePath = "", cityId = `${prefix}-city`) {
+  const firstName = $(`#${prefix}-first-name`).value.trim();
+  const lastName = $(`#${prefix}-last-name`).value.trim();
+  return {
+    first_name: firstName,
+    last_name: lastName,
+    age: $(`#${prefix}-age`).value || null,
+    city: $(`#${cityId}`).value.trim(),
+    country: $(`#${prefix}-country`).value.trim(),
+    email: $(`#${prefix}-email`).value.trim(),
+    picture_path: picturePath
+  };
+}
+
+function showPicture(previewId, dataUrl) {
+  const preview = $(`#${previewId}`);
+  if (dataUrl) {
+    preview.src = dataUrl;
+    preview.classList.remove("hidden");
+  } else {
+    preview.removeAttribute("src");
+    preview.classList.add("hidden");
+  }
+}
+
+async function chooseProfilePicture(previewId, isSettings = false) {
+  try {
+    const picture = await window.pywebview.api.select_profile_picture();
+    if (!picture) return;
+    if (isSettings) settingsPicturePath = picture.path;
+    else newPicturePath = picture.path;
+    showPicture(previewId, picture.data_url);
+  } catch (error) {
+    message(error.message || "Could not read the selected profile picture.", true);
+  }
+}
+
 async function loadProfileData() {
   if (!activeProfile) return;
   const profileId = activeProfile.id;
@@ -246,10 +285,15 @@ async function refreshState() {
   if (active) {
     select.value = active.id;
     select.disabled = false;
-    $("#avatar").textContent = active.name.slice(0, 1).toUpperCase();
+    $("#avatar").textContent = active.first_name.slice(0, 1).toUpperCase();
     $("#workspace").classList.remove("hidden");
     $("#welcome").classList.add("hidden");
     fillSettings();
+    const profileId = active.id;
+    window.pywebview.api.get_profile_picture(profileId).then((picture) => {
+      if (activeProfile?.id !== profileId) return;
+      if (picture) $("#avatar").innerHTML = `<img src="${picture}" alt="">`;
+    }).catch((error) => console.error("Profile picture could not be loaded:", error));
     await loadProfileData();
   } else {
     select.disabled = true;
@@ -262,11 +306,33 @@ async function refreshState() {
 async function renderSettings() {
   const profiles = await window.pywebview.api.get_state();
   $("#profile-list").innerHTML = profiles.profiles.map((profile) =>
-    `<div class="profile-row"><span>${esc(profile.name)} <span class="muted">· ${Number(profile.import_count)} imports</span></span>${profile.id === activeProfile.id ? '<span class="current">CURRENT</span>' : `<button class="text-button switch-profile" data-id="${esc(profile.id)}">Switch</button>`}</div>`
+    `<div class="profile-row"><span>${esc(profile.name)} <span class="muted">· ${Number(profile.import_count)} imports</span></span><span class="profile-actions"><button class="text-button edit-profile" data-id="${esc(profile.id)}">Edit</button>${profile.id === activeProfile.id ? '<span class="current">CURRENT</span>' : `<button class="text-button switch-profile" data-id="${esc(profile.id)}">Switch</button>`}</span></div>`
   ).join("");
   $$(".switch-profile").forEach((button) => button.addEventListener("click", async () => {
     try { await window.pywebview.api.select_profile(button.dataset.id); await refreshState(); }
     catch (error) { message(error.message || "Unable to switch profile.", true); }
+  }));
+  $$(".edit-profile").forEach((button) => button.addEventListener("click", async () => {
+    const profile = profiles.profiles.find((item) => item.id === button.dataset.id);
+    if (!profile) return;
+    $("#settings-edit-id").value = profile.id;
+    $("#settings-first-name").value = profile.first_name || profile.name;
+    $("#settings-last-name").value = profile.last_name || "";
+    $("#settings-age").value = profile.age ?? "";
+    $("#settings-profile-city").value = profile.city || "";
+    $("#settings-country").value = profile.country || "";
+    $("#settings-email").value = profile.email || "";
+    settingsPicturePath = "";
+    try {
+      showPicture("settings-picture-preview", await window.pywebview.api.get_profile_picture(profile.id));
+    } catch (error) {
+      message(error.message || "Could not load the profile picture.", true);
+    }
+    $("#settings-profile-heading").textContent = `Edit ${profile.name}'s profile`;
+    $("#settings-profile-submit").textContent = "Save profile";
+    $("#settings-profile-cancel").classList.remove("hidden");
+    $("#settings-profile-form").classList.remove("hidden");
+    $("#settings-add-profile").classList.add("hidden");
   }));
   const audit = await window.pywebview.api.get_audit();
   $("#audit-table").innerHTML = audit.length ? `<table class="data-table"><thead><tr><th>WHEN</th><th>PROFILE</th><th>ACTIVITY</th><th>DETAILS</th></tr></thead><tbody>${audit.map((entry) =>
@@ -304,19 +370,60 @@ document.addEventListener("click", (event) => {
 $("#profile-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   try {
-    await window.pywebview.api.create_profile($("#profile-name").value, $("#profile-city").value);
+    const details = profileDetails("profile", newPicturePath);
+    await window.pywebview.api.create_profile(
+      `${details.first_name} ${details.last_name}`.trim(),
+      details.city,
+      details
+    );
+    newPicturePath = "";
+    $("#profile-form").reset();
+    showPicture("profile-picture-preview", "");
     await refreshState();
   } catch (error) { message(error.message || "Could not create profile.", true); }
 });
 $("#settings-profile-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   try {
-    await window.pywebview.api.create_profile($("#new-profile-name").value, "");
-    $("#new-profile-name").value = "";
+    const details = profileDetails("settings", settingsPicturePath, "settings-profile-city");
+    const profileId = $("#settings-edit-id").value;
+    if (profileId) {
+      await window.pywebview.api.update_profile(profileId, details);
+    } else {
+      await window.pywebview.api.create_profile(
+        `${details.first_name} ${details.last_name}`.trim(),
+        details.city,
+        details
+      );
+    }
+    resetSettingsProfileEditor();
     await refreshState();
     setTab("settings");
   } catch (error) { message(error.message || "Could not create profile.", true); }
 });
+function resetSettingsProfileEditor() {
+  $("#settings-profile-form").reset();
+  $("#settings-edit-id").value = "";
+  $("#settings-profile-heading").textContent = "Add another user";
+  $("#settings-profile-submit").textContent = "Add profile";
+  $("#settings-profile-cancel").classList.add("hidden");
+  $("#settings-profile-form").classList.add("hidden");
+  $("#settings-add-profile").classList.remove("hidden");
+  settingsPicturePath = "";
+  showPicture("settings-picture-preview", "");
+}
+$("#settings-add-profile").addEventListener("click", () => {
+  resetSettingsProfileEditor();
+  $("#settings-profile-form").classList.remove("hidden");
+  $("#settings-add-profile").classList.add("hidden");
+});
+$("#settings-profile-cancel").addEventListener("click", resetSettingsProfileEditor);
+$("#profile-picture-choose").addEventListener("click", () =>
+  chooseProfilePicture("profile-picture-preview")
+);
+$("#settings-picture-choose").addEventListener("click", () =>
+  chooseProfilePicture("settings-picture-preview", true)
+);
 $("#profile-switch").addEventListener("change", async (event) => {
   if (!event.target.value) return;
   try { await window.pywebview.api.select_profile(event.target.value); await refreshState(); }
@@ -360,7 +467,36 @@ window.addEventListener("resize", () => {
     if (canvas.chartSeries) drawChart(canvas, canvas.chartSeries, canvas.chartColor);
   });
 });
+$("#launch-profile-open").addEventListener("click", async () => {
+  const profileId = $("#launch-profile-select").value;
+  if (!profileId) return message("Select a profile to continue.", true);
+  try {
+    await window.pywebview.api.select_profile(profileId);
+    $("#profile-picker").classList.add("hidden");
+    await refreshState();
+  } catch (error) { message(error.message || "Could not open this profile.", true); }
+});
+$("#launch-create-profile").addEventListener("click", () => {
+  $("#profile-picker").classList.add("hidden");
+  $("#workspace").classList.add("hidden");
+  $("#welcome").classList.remove("hidden");
+  $("#profile-name").focus();
+});
+async function initializeApp() {
+  const state = await window.pywebview.api.get_state();
+  if (!state.profiles.length) {
+    await refreshState();
+    return;
+  }
+  const select = $("#launch-profile-select");
+  select.innerHTML = state.profiles.map((profile) =>
+    `<option value="${esc(profile.id)}">${esc(profile.name)}</option>`
+  ).join("");
+  const lastProfile = state.profiles.find((profile) => profile.id === state.active_profile_id);
+  select.value = lastProfile ? lastProfile.id : state.profiles[0].id;
+  $("#profile-picker").classList.remove("hidden");
+}
 window.addEventListener("pywebviewready", () => {
   setDefaultDates();
-  refreshState().catch((error) => message(error.message || "The application could not start.", true));
+  initializeApp().catch((error) => message(error.message || "The application could not start.", true));
 });

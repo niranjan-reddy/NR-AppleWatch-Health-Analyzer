@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import shutil
 import sqlite3
 import uuid
 from contextlib import contextmanager
@@ -53,6 +55,12 @@ class Store:
                     id TEXT PRIMARY KEY,
                     name TEXT NOT NULL,
                     city TEXT NOT NULL DEFAULT '',
+                    first_name TEXT NOT NULL DEFAULT '',
+                    last_name TEXT NOT NULL DEFAULT '',
+                    age INTEGER,
+                    country TEXT NOT NULL DEFAULT '',
+                    email TEXT NOT NULL DEFAULT '',
+                    picture_path TEXT NOT NULL DEFAULT '',
                     created_at TEXT NOT NULL
                 );
                 CREATE TABLE IF NOT EXISTS settings (
@@ -117,6 +125,19 @@ class Store:
                     ON audit_log(profile_id, occurred_at DESC);
                 """
             )
+            columns = {row["name"] for row in db.execute("PRAGMA table_info(profiles)")}
+            migrations = {
+                "first_name": "TEXT NOT NULL DEFAULT ''",
+                "last_name": "TEXT NOT NULL DEFAULT ''",
+                "age": "INTEGER",
+                "country": "TEXT NOT NULL DEFAULT ''",
+                "email": "TEXT NOT NULL DEFAULT ''",
+                "picture_path": "TEXT NOT NULL DEFAULT ''",
+            }
+            for name, definition in migrations.items():
+                if name not in columns:
+                    db.execute(f"ALTER TABLE profiles ADD COLUMN {name} {definition}")
+            db.execute("UPDATE profiles SET first_name=name WHERE first_name=''")
 
     def audit(self, profile_id: str | None, action: str, details: dict | None = None) -> None:
         with self.connect() as db:
@@ -128,21 +149,80 @@ class Store:
     def profiles(self) -> list[dict]:
         with self.connect() as db:
             rows = db.execute(
-                """SELECT p.id, p.name, p.city, p.created_at,
+                """SELECT p.id, p.name, p.city, p.first_name, p.last_name, p.age,
+                          p.country, p.email, (p.picture_path<>'') AS has_picture, p.created_at,
                           (SELECT COUNT(*) FROM imports i WHERE i.profile_id=p.id) AS import_count
                    FROM profiles p ORDER BY p.created_at"""
             ).fetchall()
         return [dict(row) for row in rows]
 
-    def create_profile(self, name: str, city: str = "") -> dict:
-        normalized = " ".join(name.split())
-        if not normalized or len(normalized) > 80:
-            raise ValueError("Enter a profile name between 1 and 80 characters.")
+    @staticmethod
+    def _profile_fields(
+        name: str,
+        first_name: str | None,
+        last_name: str,
+        age: int | str | None,
+        city: str,
+        country: str,
+        email: str,
+    ) -> tuple[str, str, str, int | None, str, str, str]:
+        fallback_name = " ".join(name.split())
+        first = " ".join((first_name if first_name is not None else fallback_name).split())
+        last = " ".join(last_name.split())
+        if not first or len(first) > 80:
+            raise ValueError("Enter a first name between 1 and 80 characters.")
+        if len(last) > 80:
+            raise ValueError("Last name must be 80 characters or fewer.")
+        display_name = " ".join((first, last)).strip()
+        if age in (None, ""):
+            normalized_age = None
+        else:
+            try:
+                normalized_age = int(age)
+            except (TypeError, ValueError) as exc:
+                raise ValueError("Age must be a whole number between 0 and 130.") from exc
+            if not 0 <= normalized_age <= 130:
+                raise ValueError("Age must be a whole number between 0 and 130.")
+        normalized_city = " ".join(city.split())
+        normalized_country = " ".join(country.split())
+        normalized_email = email.strip()
+        if len(normalized_city) > 100 or len(normalized_country) > 100:
+            raise ValueError("City and country must be 100 characters or fewer.")
+        if len(normalized_email) > 254 or (
+            normalized_email
+            and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", normalized_email)
+        ):
+            raise ValueError("Enter a valid email address.")
+        return (
+            display_name, first, last, normalized_age,
+            normalized_city, normalized_country, normalized_email,
+        )
+
+    def create_profile(
+        self,
+        name: str,
+        city: str = "",
+        *,
+        first_name: str | None = None,
+        last_name: str = "",
+        age: int | str | None = None,
+        country: str = "",
+        email: str = "",
+    ) -> dict:
+        (
+            display_name, first, last, normalized_age,
+            normalized_city, normalized_country, normalized_email,
+        ) = self._profile_fields(name, first_name, last_name, age, city, country, email)
         profile_id = str(uuid.uuid4())
         with self.connect() as db:
             db.execute(
-                "INSERT INTO profiles(id,name,city,created_at) VALUES(?,?,?,?)",
-                (profile_id, normalized, " ".join(city.split())[:100], self.now()),
+                """INSERT INTO profiles
+                   (id,name,city,first_name,last_name,age,country,email,created_at)
+                   VALUES(?,?,?,?,?,?,?,?,?)""",
+                (
+                    profile_id, display_name, normalized_city, first, last,
+                    normalized_age, normalized_country, normalized_email, self.now(),
+                ),
             )
         self.audit(profile_id, "profile_created")
         (self.root / "profiles" / profile_id / "imports").mkdir(parents=True, exist_ok=True)
@@ -151,19 +231,83 @@ class Store:
     def get_profile(self, profile_id: str) -> dict | None:
         with self.connect() as db:
             row = db.execute(
-                "SELECT id,name,city,created_at FROM profiles WHERE id=?", (profile_id,)
+                """SELECT id,name,city,first_name,last_name,age,country,email,picture_path,created_at
+                   FROM profiles WHERE id=?""",
+                (profile_id,),
             ).fetchone()
         return dict(row) if row else None
 
-    def update_city(self, profile_id: str, city: str) -> None:
+    def update_profile(
+        self,
+        profile_id: str,
+        *,
+        first_name: str,
+        last_name: str = "",
+        age: int | str | None = None,
+        city: str = "",
+        country: str = "",
+        email: str = "",
+        picture_source: str | Path | None = None,
+    ) -> dict:
+        current = self.get_profile(profile_id)
+        if not current:
+            raise ValueError("Profile not found.")
+        (
+            display_name, first, last, normalized_age,
+            normalized_city, normalized_country, normalized_email,
+        ) = self._profile_fields("", first_name, last_name, age, city, country, email)
+        picture_path = current["picture_path"]
+        if picture_source:
+            source = Path(picture_source).expanduser().resolve()
+            extension = source.suffix.lower()
+            if extension not in {".png", ".jpg", ".jpeg", ".webp"} or not source.is_file():
+                raise ValueError("Choose a PNG, JPEG, or WebP profile picture.")
+            if source.stat().st_size > 5 * 1024 * 1024:
+                raise ValueError("Profile pictures must be 5 MB or smaller.")
+            with source.open("rb") as image_file:
+                header = image_file.read(12)
+            valid_image = (
+                (extension == ".png" and header.startswith(b"\x89PNG\r\n\x1a\n"))
+                or (extension in {".jpg", ".jpeg"} and header.startswith(b"\xff\xd8\xff"))
+                or (extension == ".webp" and header[:4] == b"RIFF" and header[8:12] == b"WEBP")
+            )
+            if not valid_image:
+                raise ValueError("The selected file is not a valid PNG, JPEG, or WebP image.")
+            picture_directory = self.root / "profiles" / profile_id
+            picture_directory.mkdir(parents=True, exist_ok=True)
+            destination = picture_directory / f"profile-picture{extension}"
+            shutil.copyfile(source, destination)
+            picture_path = str(destination)
         with self.connect() as db:
             result = db.execute(
-                "UPDATE profiles SET city=? WHERE id=?",
-                (" ".join(city.split())[:100], profile_id),
+                """UPDATE profiles SET name=?,first_name=?,last_name=?,age=?,city=?,
+                   country=?,email=?,picture_path=? WHERE id=?""",
+                (
+                    display_name, first, last, normalized_age, normalized_city,
+                    normalized_country, normalized_email, picture_path, profile_id,
+                ),
             )
             if result.rowcount != 1:
                 raise ValueError("Profile not found.")
-        self.audit(profile_id, "profile_city_updated")
+        self.audit(profile_id, "profile_updated", {
+            "fields": ["first_name", "last_name", "age", "city", "country", "email"]
+            + (["picture"] if picture_source else [])
+        })
+        return self.get_profile(profile_id)
+
+    def update_city(self, profile_id: str, city: str) -> None:
+        profile = self.get_profile(profile_id)
+        if not profile:
+            raise ValueError("Profile not found.")
+        self.update_profile(
+            profile_id,
+            first_name=profile["first_name"],
+            last_name=profile["last_name"],
+            age=profile["age"],
+            city=city,
+            country=profile["country"],
+            email=profile["email"],
+        )
 
     def active_profile_id(self) -> str | None:
         with self.connect() as db:

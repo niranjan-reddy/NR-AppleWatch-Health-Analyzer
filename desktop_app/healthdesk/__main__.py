@@ -39,7 +39,7 @@ def main() -> None:
     from . import __version__
     ui = Path(__file__).with_name("ui") / "index.html"
     window = webview.create_window(
-        f"Apple Health Analyzer {__version__}",
+        f"NR's Apple Health Analyzer {__version__}",
         ui.as_uri(),
         js_api=api,
         width=1320,

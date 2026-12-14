@@ -1,11 +1,15 @@
+import os
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import Mock, patch
 
+from healthdesk.api import DesktopApi
 from healthdesk.service import HealthService
-from healthdesk.storage import Store
+from healthdesk.storage import Store, data_root
 from healthdesk.maintenance import version_key
+from webview.util import parse_file_type
 
 
 EXPORT_XML = """<?xml version="1.0" encoding="UTF-8"?>
@@ -67,6 +71,36 @@ class DesktopAppTest(unittest.TestCase):
         self.assertEqual(len(self.service.dashboard(first["id"])["routes"]), 1)
         archive_dir = self.store.root / "profiles" / first["id"] / "imports"
         self.assertEqual(len(list(archive_dir.iterdir())), 1)
+
+    def test_import_dialog_uses_valid_apple_health_file_filters(self):
+        profile = self.store.create_profile("Alex")
+        self.store.set_active_profile(profile["id"])
+        window = Mock()
+        window.create_file_dialog.return_value = (str(self.export),)
+        api = DesktopApi(self.store, self.service)
+        api.window = window
+
+        result = api.select_and_import()
+
+        self.assertEqual(result["status"], "completed")
+        args = window.create_file_dialog.call_args.kwargs
+        self.assertEqual(
+            args["file_types"],
+            ("Apple Health exports (*.zip;*.xml)", "All files (*.*)"),
+        )
+        for file_type in args["file_types"]:
+            parse_file_type(file_type)
+        self.assertEqual(self.store.import_history(profile["id"])[0]["status"], "completed")
+
+    def test_default_profile_data_root_is_in_local_app_data(self):
+        local_app_data = self.root / "user-data"
+        installation_dir = local_app_data / "Programs" / "AppleHealthAnalyzer"
+        with patch.dict(
+            os.environ,
+            {"LOCALAPPDATA": str(local_app_data), "HEALTHDESK_DATA_DIR": ""},
+        ):
+            self.assertEqual(data_root(), local_app_data / "AppleHealthAnalyzer")
+            self.assertFalse(data_root().is_relative_to(installation_dir))
 
     def test_pdf_report_contains_selected_trend(self):
         profile = self.store.create_profile("Alex")

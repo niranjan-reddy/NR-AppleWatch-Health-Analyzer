@@ -4,13 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: blob:">
-  <title>Apple Health Analyzer</title>
+  <title>NR's Apple Health Analyzer</title>
   <link rel="stylesheet" href="app.css">
+  <style>
+    .profile-picker{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:24px;background:rgba(16,47,58,.68)}
+    .profile-picker.hidden{display:none}
+    .profile-picker-card{width:min(100%,480px);padding:34px;background:#fff;border:1px solid #e4ebed;border-radius:16px;box-shadow:0 20px 60px rgba(10,35,43,.22)}
+    .profile-picker-card h2{margin:8px 0;font-size:23px}
+    .profile-picker-card p{color:#758991;font-size:13px}
+    .profile-picker-card label{display:block;margin:20px 0 6px;font-size:12px;font-weight:600}
+    .profile-picker-card select{width:100%;padding:11px 12px;border:1px solid #dce5e7;border-radius:7px;background:#fff;color:#193843;font:14px "Segoe UI",Arial,sans-serif}
+    .profile-picker-card .wide{margin-top:14px}
+    .profile-picker-card .text-button{display:block;margin:8px auto 0}
+    .brand-mark{font-size:12px;letter-spacing:0}
+    .profile-editor{display:grid;gap:7px;margin-top:14px}
+    .profile-editor.hidden{display:none}
+    .profile-editor h4{margin:4px 0}
+    .profile-editor label{font-size:12px;font-weight:600;color:#587078}
+    .profile-editor input:not([type=hidden]){width:100%;padding:10px 11px;border:1px solid #dce5e7;border-radius:7px;font:14px "Segoe UI",Arial,sans-serif}
+    .profile-editor-actions,.profile-actions,.picture-control{display:flex;align-items:center;gap:8px}
+    .profile-actions{white-space:nowrap}
+    .profile-photo{width:48px;height:48px;object-fit:cover;border-radius:50%;border:1px solid #dce5e7}
+    .profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+    @media(max-width:560px){.profile-picker-card{padding:24px}}
+  </style>
 </head>
 <body>
   <div class="shell">
     <aside class="sidebar">
-      <a class="brand" href="#" data-tab="home"><span class="brand-mark">+</span><span>HEALTH<span class="brand-light">DESK</span></span></a>
+      <a class="brand" href="#" data-tab="home"><span class="brand-mark">NR</span><span>NR'S <span class="brand-light">HEALTH DESK</span></span></a>
       <div class="side-label">WORKSPACE</div>
       <nav id="navigation">
         <button class="nav-item active" data-tab="home"><span>⌂</span> Home</button>
@@ -25,7 +47,7 @@
     </aside>
     <main class="main">
       <header class="topbar">
-        <div><div class="eyebrow">PERSONAL HEALTH INSIGHTS</div><h1 id="page-title">Home</h1></div>
+        <div><div class="eyebrow">NR'S PERSONAL HEALTH INSIGHTS</div><h1 id="page-title">Home</h1></div>
         <div class="profile-control"><span class="profile-avatar" id="avatar">—</span><select id="profile-switch" aria-label="Active profile"></select></div>
       </header>
       <div id="notice" class="notice hidden" role="status"></div>
@@ -36,14 +58,24 @@
           <p id="welcome-copy">Create a profile to begin exploring your Apple Health data. Each profile has its own private data history on this computer.</p>
         </div>
         <form id="profile-form" class="profile-form">
-          <label for="profile-name">Your name</label>
-          <input id="profile-name" maxlength="80" required placeholder="e.g. Alex">
+          <label for="profile-first-name">First Name</label>
+          <input id="profile-first-name" maxlength="80" required placeholder="e.g. Alex">
+          <label for="profile-last-name">Last Name</label>
+          <input id="profile-last-name" maxlength="80" placeholder="e.g. Smith">
+          <label for="profile-age">Age <span class="muted">(optional)</span></label>
+          <input id="profile-age" type="number" min="0" max="130" step="1">
           <label for="profile-city">City <span class="muted">(optional, for local weather)</span></label>
           <input id="profile-city" maxlength="100" placeholder="e.g. Seattle">
+          <label for="profile-country">Country <span class="muted">(optional)</span></label>
+          <input id="profile-country" maxlength="100">
+          <label for="profile-email">Email address <span class="muted">(optional)</span></label>
+          <input id="profile-email" type="email" maxlength="254" autocomplete="email">
+          <label>Profile picture <span class="muted">(optional)</span></label>
+          <div class="picture-control"><img id="profile-picture-preview" class="profile-photo hidden" alt="Profile picture preview"><button id="profile-picture-choose" class="button secondary" type="button">Choose picture</button></div>
           <button class="button primary wide" type="submit">Create my profile <span>→</span></button>
         </form>
       </section>
-      <div id="workspace">
+      <div id="workspace" class="hidden">
         <section class="page active" id="page-home">
           <div class="hero-card">
             <div class="hero-copy"><div class="eyebrow light">YOUR PRIVATE HEALTH JOURNAL</div><h2 id="hello">Welcome back</h2><p>Small patterns reveal a bigger picture. Your health data is processed and kept on this device.</p></div>
@@ -99,7 +131,20 @@
             <div class="panel">
               <div class="panel-heading"><div><h3>Profiles on this device</h3><span class="muted">Each profile's health records remain separate</span></div></div>
               <div id="profile-list" class="profile-list"></div>
-              <form id="settings-profile-form" class="inline-form"><input id="new-profile-name" maxlength="80" required placeholder="Add another family member"><button class="button secondary" type="submit">＋ Add profile</button></form>
+              <button id="settings-add-profile" class="button secondary" type="button">＋ Add another user</button>
+              <form id="settings-profile-form" class="profile-editor hidden">
+                <h4 id="settings-profile-heading">Add another user</h4>
+                <input id="settings-edit-id" type="hidden">
+                <label for="settings-first-name">First Name</label><input id="settings-first-name" maxlength="80" required>
+                <label for="settings-last-name">Last Name</label><input id="settings-last-name" maxlength="80">
+                <label for="settings-age">Age <span class="muted">(optional)</span></label><input id="settings-age" type="number" min="0" max="130" step="1">
+                <label for="settings-profile-city">City <span class="muted">(optional)</span></label><input id="settings-profile-city" maxlength="100">
+                <label for="settings-country">Country <span class="muted">(optional)</span></label><input id="settings-country" maxlength="100">
+                <label for="settings-email">Email address <span class="muted">(optional)</span></label><input id="settings-email" type="email" maxlength="254" autocomplete="email">
+                <label>Profile picture <span class="muted">(optional)</span></label>
+                <div class="picture-control"><img id="settings-picture-preview" class="profile-photo hidden" alt="Profile picture preview"><button id="settings-picture-choose" class="button secondary" type="button">Choose picture</button></div>
+                <div class="profile-editor-actions"><button id="settings-profile-submit" class="button primary" type="submit">Add profile</button><button id="settings-profile-cancel" class="button secondary hidden" type="button">Cancel edit</button></div>
+              </form>
             </div>
             <div class="panel">
               <div class="panel-heading"><div><h3>Weather location</h3><span class="muted">Used only for the optional weather card</span></div></div>
@@ -110,8 +155,19 @@
           <div class="panel audit-panel"><div class="panel-heading"><div><h3>Audit trail</h3><span class="muted">Recent profile and application activity</span></div><span class="badge">LOCAL · 500 MOST RECENT</span></div><div id="audit-table" class="table-wrap"></div></div>
         </section>
       </div>
-      <footer>APPLE HEALTH ANALYZER <span>·</span> PRIVATE BY DESIGN <span>·</span> STORED ON THIS DEVICE</footer>
+      <footer>NR'S APPLE HEALTH ANALYZER <span>·</span> PRIVATE BY DESIGN <span>·</span> STORED ON THIS DEVICE</footer>
     </main>
+  </div>
+  <div id="profile-picker" class="profile-picker hidden" role="dialog" aria-modal="true" aria-labelledby="profile-picker-title">
+    <div class="profile-picker-card">
+      <div class="eyebrow">PRIVATE PROFILES · STORED ON THIS DEVICE</div>
+      <h2 id="profile-picker-title">Who’s using NR's Apple Health Analyzer?</h2>
+      <p>Choose a profile to open its separate health history and reports.</p>
+      <label for="launch-profile-select">Profile</label>
+      <select id="launch-profile-select"></select>
+      <button id="launch-profile-open" class="button primary wide" type="button">Continue <span>→</span></button>
+      <button id="launch-create-profile" class="text-button" type="button">＋ Create a new profile</button>
+    </div>
   </div>
   <script src="app.js"></script>
 </body>
