@@ -123,4 +123,4 @@ Profile databases, pictures, imports, and reports are stored under `%LOCALAPPDAT
 
 ## License
 
-This project is for personal use. No license is provided.
+This project is proprietary and licensed for personal, non-commercial use. See [LICENSE.txt](LICENSE.txt); the desktop application is also subject to its [EULA](desktop_app/EULA.txt).

@@ -1,0 +1,32 @@
+NR'S APPLE HEALTH ANALYZER
+PROPRIETARY SOFTWARE LICENSE
+
+Copyright NR. All rights reserved.
+
+NR ("Developer") grants you a limited, revocable, non-exclusive,
+non-transferable license to install and use this software and its
+documentation for your own personal, non-commercial purposes.
+
+You may not sell, rent, sublicense, redistribute, publicly provide, modify,
+reverse engineer, or use the software to provide a commercial service without
+Developer's prior written permission, except to the extent a restriction is
+prohibited by applicable law. You may not remove proprietary notices or use
+Developer's name or marks to imply endorsement. All rights not expressly
+granted are reserved.
+
+The desktop application is also subject to the End User License Agreement and
+Health Data Notice in desktop_app/EULA.txt. Please review it before installing
+or using the desktop application, including its health and safety, privacy,
+warranty, and liability provisions.
+
+Third-party components are licensed by their respective owners under their own
+terms, which control where applicable. This license does not transfer ownership
+of the software or third-party components.
+
+THE SOFTWARE AND ITS OUTPUTS ARE PROVIDED "AS IS" AND "AS AVAILABLE," WITHOUT
+WARRANTIES OR CONDITIONS OF ANY KIND, EXPRESS, IMPLIED, OR STATUTORY, TO THE
+MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW. THE SOFTWARE IS NOT A MEDICAL
+DEVICE OR MEDICAL SERVICE AND DOES NOT PROVIDE MEDICAL ADVICE, DIAGNOSIS,
+TREATMENT, OR EMERGENCY MONITORING. DO NOT USE IT TO MAKE OR DELAY MEDICAL
+DECISIONS. NOTHING IN THIS LICENSE EXCLUDES RIGHTS THAT CANNOT BE WAIVED UNDER
+APPLICABLE LAW.
